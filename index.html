@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EduManage">
+    <meta name="description" content="Complete School Management System - Manage students, attendance, grades, library, exams and more">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <title>EduManage Pro - School Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        #app {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        /* Install Banner */
+        .install-banner {
+            display: none;
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 560px;
+            width: calc(100% - 40px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            z-index: 1001;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .install-banner.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                bottom: -100px;
+                opacity: 0;
+            }
+            to {
+                bottom: 70px;
+                opacity: 1;
+            }
+        }
+
+        .install-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .install-icon {
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .install-text {
+            flex: 1;
+        }
+
+        .install-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .install-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .install-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .install-btn {
+            padding: 8px 20px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .install-btn.primary {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Offline Indicator */
+        .offline-indicator {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #ff9800;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 10000;
+        }
+
+        .offline-indicator.show {
+            display: block;
+        }
+
+        /* Update Available Banner */
+        .update-banner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 600px;
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            z-index: 10000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .update-banner.show {
+            display: block;
+        }
+
+        .update-btn {
+            background: white;
+            color: #4CAF50;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .icon-btn:active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .welcome-text {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .user-id {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* Content */
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Quick Actions */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .action-btn {
+            background: white;
+            padding: 15px 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .action-label {
+            font-size: 11px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .announcement-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .announcement-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #856404;
+        }
+
+        .announcement-text {
+            font-size: 14px;
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        .announcement-time {
+            font-size: 12px;
+            color: #856404;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 8px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s;
+            color: #999;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            color: white;
+        }
+
+        .loading-screen.hidden {
+            display: none;
+        }
+
+        .loading-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .loading-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .loading-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .spinner {
+            margin-top: 30px;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Placeholder sections - will be populated by JavaScript */
+        .placeholder-content {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .placeholder-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .placeholder-text {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .placeholder-subtext {
+            font-size: 13px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">📚</div>
+        <div class="loading-text">EduManage Pro</div>
+        <div class="loading-subtitle">School Management System</div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offlineIndicator">
+        📵 You are offline - Some features may be limited
+    </div>
+
+    <!-- Update Available Banner -->
+    <div class="update-banner" id="updateBanner">
+        🎉 New version available!
+        <button class="update-btn" onclick="updateApp()">Update Now</button>
+    </div>
+
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <div class="install-content">
+            <div class="install-icon">📱</div>
+            <div class="install-text">
+                <div class="install-title">Install EduManage</div>
+                <div class="install-subtitle">Add to your home screen for quick access</div>
+            </div>
+        </div>
+        <div class="install-buttons">
+            <button class="install-btn primary" onclick="installApp()">Install</button>
+            <button class="install-btn" onclick="dismissInstall()">Later</button>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">📚 EduManage Pro</div>
+                <div class="header-actions">
+                    <div class="icon-btn" onclick="switchSection('notifications')">
+                        <span>🔔</span>
+                        <span class="badge">5</span>
+                    </div>
+                    <div class="icon-btn" onclick="switchSection('profile')">
+                        <span>👤</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="avatar">👨‍🎓</div>
+                <div class="user-details">
+                    <div class="welcome-text">Welcome back,</div>
+                    <div class="user-name" id="userName">Sarah Johnson</div>
+                    <div class="user-id" id="userId">ID: STU-2024-1234</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="switchSection('attendance')">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value">92%</div>
+                        <div class="stat-label">Attendance</div>
+                    </div>
+                    <div class="stat-card" onclick="switchSection('grades')">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value">3.8</div>
+                        <div class="stat-label">GPA</div>
+                    </div>
+                    <div class="stat-card" onclick="switchSection('library')">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Books Issued</div>
+                    </div>
+                    <div class="stat-card" onclick="switchSection('exams')">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Upcoming Exams</div>
+                    </div>
+                </div>
+
+                <div class="section-title">⚡ Quick Actions</div>
+                <div class="action-grid">
+                    <div class="action-btn" onclick="switchSection('schedule')">
+                        <div class="action-icon">📅</div>
+                        <div class="action-label">Schedule</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('library')">
+                        <div class="action-icon">📖</div>
+                        <div class="action-label">Library</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('exams')">
+                        <div class="action-icon">📝</div>
+                        <div class="action-label">Exams</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('events')">
+                        <div class="action-icon">🎉</div>
+                        <div class="action-label">Events</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('assignments')">
+                        <div class="action-icon">📚</div>
+                        <div class="action-label">Tasks</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('messages')">
+                        <div class="action-icon">💬</div>
+                        <div class="action-label">Messages</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('transport')">
+                        <div class="action-icon">🚌</div>
+                        <div class="action-label">Transport</div>
+                    </div>
+                    <div class="action-btn" onclick="switchSection('students')">
+                        <div class="action-icon">👥</div>
+                        <div class="action-label">Students</div>
+                    </div>
+                </div>
+
+                <div class="section-title">📢 Latest Announcements</div>
+                <div class="announcement-card">
+                    <div class="announcement-title">🎉 Annual Sports Day - March 15th</div>
+                    <div class="announcement-text">All students are requested to participate in the annual sports day. Registration closes on March 10th.</div>
+                    <div class="announcement-time">Posted 2 hours ago</div>
+                </div>
+                <div class="announcement-card">
+                    <div class="announcement-title">📚 Mid-term Exams Schedule Released</div>
+                    <div class="announcement-text">Mid-term examination schedule has been published. Please check the exams section for details.</div>
+                    <div class="announcement-time">Posted yesterday</div>
+                </div>
+            </div>
+
+            <!-- Other Sections - Placeholders -->
+            <div id="library" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">📚</div>
+                    <div class="placeholder-text">Library Section</div>
+                    <div class="placeholder-subtext">View your issued books and browse available titles</div>
+                </div>
+            </div>
+
+            <div id="exams" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">📝</div>
+                    <div class="placeholder-text">Exam Schedule</div>
+                    <div class="placeholder-subtext">Check upcoming exam dates and details</div>
+                </div>
+            </div>
+
+            <div id="events" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">🎉</div>
+                    <div class="placeholder-text">Events Calendar</div>
+                    <div class="placeholder-subtext">View school events and activities</div>
+                </div>
+            </div>
+
+            <div id="schedule" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">📅</div>
+                    <div class="placeholder-text">Class Schedule</div>
+                    <div class="placeholder-subtext">View your weekly timetable</div>
+                </div>
+            </div>
+
+            <div id="attendance" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">✅</div>
+                    <div class="placeholder-text">Attendance Record</div>
+                    <div class="placeholder-subtext">Track your attendance history</div>
+                </div>
+            </div>
+
+            <div id="grades" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">📊</div>
+                    <div class="placeholder-text">Academic Grades</div>
+                    <div class="placeholder-subtext">View your grades and performance</div>
+                </div>
+            </div>
+
+            <div id="assignments" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">📝</div>
+                    <div class="placeholder-text">Assignments</div>
+                    <div class="placeholder-subtext">View and submit your assignments</div>
+                </div>
+            </div>
+
+            <div id="messages" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">💬</div>
+                    <div class="placeholder-text">Messages</div>
+                    <div class="placeholder-subtext">Read messages from teachers</div>
+                </div>
+            </div>
+
+            <div id="transport" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">🚌</div>
+                    <div class="placeholder-text">Transport Info</div>
+                    <div class="placeholder-subtext">View your bus and route details</div>
+                </div>
+            </div>
+
+            <div id="students" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">👥</div>
+                    <div class="placeholder-text">Students Directory</div>
+                    <div class="placeholder-subtext">Browse and manage student records</div>
+                </div>
+            </div>
+
+            <div id="notifications" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">🔔</div>
+                    <div class="placeholder-text">Notifications</div>
+                    <div class="placeholder-subtext">View all your notifications</div>
+                </div>
+            </div>
+
+            <div id="profile" class="section">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">👤</div>
+                    <div class="placeholder-text">Your Profile</div>
+                    <div class="placeholder-subtext">View and edit your profile information</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchSection('dashboard')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" onclick="switchSection('library')">
+                <div class="nav-icon">📚</div>
+                <div class="nav-label">Library</div>
+            </div>
+            <div class="nav-item" onclick="switchSection('exams')">
+                <div class="nav-icon">📝</div>
+                <div class="nav-label">Exams</div>
+            </div>
+            <div class="nav-item" onclick="switchSection('events')">
+                <div class="nav-icon">🎉</div>
+                <div class="nav-label">Events</div>
+            </div>
+            <div class="nav-item" onclick="switchSection('profile')">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profile</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
